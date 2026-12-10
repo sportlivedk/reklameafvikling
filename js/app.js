@@ -322,15 +322,17 @@ function vUgeplan(){
   if(gk&&Array.isArray(gk.sig)){const cur=new Set(weekSig(y,w)),old=new Set(gk.sig);const add=[...cur].filter(x=>!old.has(x)),rem=[...old].filter(x=>!cur.has(x));
     changedAfter=[...add.map(x=>({kunde:"+ "+x.split("|")[1]+" ("+x.split("|")[0]+")"})),...rem.map(x=>({kunde:"− "+x.split("|")[1]+" ("+x.split("|")[0]+")"}))];}
   const mk=`${y}-${String(w).padStart(2,"0")}`,ml=(window.__gas&&__gas.st.mails||{})[mk];
-  const canMail=!!(window.__gas&&__gas.sendKlar&&S.canWrite!==false),mtest=window.__gas&&__gas.st.mailTest,cw2=S.canWrite!==false;
+  // Kun godkenderen (jr@sport-live.dk, sat i Code.gs) ser og kan bruge Godkend og send
+  const godkOk=window.__gas?!!__gas.st.godkender:S.isOwner!==false;
+  const canMail=!!(window.__gas&&__gas.sendKlar&&S.canWrite!==false&&godkOk),cw2=S.canWrite!==false&&godkOk;
   const dt=x=>esc(new Date(x).toLocaleString("da-DK",{dateStyle:"short",timeStyle:"short"}));
-  const mailInfo=ml?`<span class="gki">✉ Mail sendt ${dt(ml.at)}${ml.test?" (test)":` til ${ml.n}`}</span>`:"";
-  const testTag=canMail&&mtest?`<span class="mtest" title="Mailen sendes kun til ${esc(mtest)}, indtil testtilstanden slås fra i Code.gs">TEST · kun til ${esc(mtest)}</span>`:"";
+  const mailInfo=ml?`<span class="gki">✉ ${(ml.gange||1)>1?`Opdatering sendt`:`Mail sendt`} ${dt(ml.at)}${ml.test?" (test)":` til ${ml.n}`}${(ml.gange||1)>1?` · ${ml.gange}. udsendelse`:""}</span>`:"";
+  const testTag="";
   const oldSrv=window.__gas&&__gas.st.serverVersion==="gammel";
   const srvWarn=oldSrv?`<div class="gk warn"><span class="gkd">!</span><b>Serveren kører en gammel Code.gs</b><span class="gki">Indsæt den nyeste Code.gs i Apps Script og vælg Implementer → Administrer implementeringer → Ny version.</span></div>`:"";
   const gkBox=srvWarn+(gk
     ?`<div class="gk ${changedAfter.length?"warn":"ok"}"><span class="gkd" aria-hidden="true">${changedAfter.length?"!":"✓"}</span><b>${changedAfter.length?`Uge ${w} er ændret efter godkendelse`:`Uge ${w} er godkendt`}</b><span class="gki">${esc(gk.by||"ukendt")} · ${dt(gk.at)}${changedAfter.length?` · ${changedAfter.length} ændring${changedAfter.length===1?"":"er"}: ${esc(changedAfter.map(b=>b.kunde).slice(0,4).join(", "))}${changedAfter.length>4?" …":""}`:""}</span>${mailInfo}<span class="gksp"></span>${testTag}
-      ${cw2?`${changedAfter.length?`<button class="btn sm pri" data-a="${canMail?"godk-mail":"godk"}">${canMail?"Godkend igen og send":"Godkend igen"}</button>`:(canMail&&!ml?`<button class="btn sm pri" data-a="sendklar">✉ Send mail</button>`:"")}<details class="xmenu"><summary class="btn sm ghost" title="Flere muligheder">⋯ Mere</summary><div class="xm right">${changedAfter.length&&canMail?`<button data-a="godk"><b>Kun godkend igen</b><span>Uden at sende mail</span></button>`:""}${canMail&&(ml||changedAfter.length)?`<button data-a="sendklar"><b>${ml?"Send mail igen":"Send mail"}</b><span>Uden at godkende igen</span></button>`:""}<button data-a="ugodk"><b>Fjern godkendelse</b><span>Ugen markeres som ikke klar</span></button></div></details>`:""}</div>`
+      ${cw2?`${changedAfter.length?`<button class="btn sm pri" data-a="${canMail?"godk-mail":"godk"}">${canMail?(ml?"Godkend og send opdatering":"Godkend igen og send"):"Godkend igen"}</button>`:(canMail&&!ml?`<button class="btn sm pri" data-a="sendklar">✉ Send mail</button>`:"")}<details class="xmenu"><summary class="btn sm ghost" title="Flere muligheder">⋯ Mere</summary><div class="xm right">${changedAfter.length&&canMail?`<button data-a="godk"><b>Kun godkend igen</b><span>Uden at sende mail</span></button>`:""}${canMail&&(ml||changedAfter.length)?`<button data-a="sendklar"><b>${ml?"Send opdatering igen":"Send mail"}</b><span>Uden at godkende igen</span></button>`:""}<button data-a="ugodk"><b>Fjern godkendelse</b><span>Ugen markeres som ikke klar</span></button></div></details>`:""}</div>`
     :`<div class="gk"><span class="gkd" aria-hidden="true">○</span><b>Uge ${w} er ikke godkendt</b><span class="gki" title="Godkend, når listen er klar til afvikling. Så kan Castory og Continuity se, at den er færdig.">Godkend, når listen er klar</span>${mailInfo}<span class="gksp"></span>${testTag}
       ${cw2?(canMail?`<button class="btn sm pri" data-a="godk-mail" title="Godkender ugen og sender mail med link til alle i fanen Brugere">✓ Godkend og send</button><details class="xmenu"><summary class="btn sm ghost" title="Flere muligheder">⋯ Mere</summary><div class="xm right"><button data-a="godk"><b>Kun godkend</b><span>Uden at sende mail</span></button></div></details>`:`<button class="btn sm pri" data-a="godk">Godkend uge ${w}</button>`):""}</div>`);
   return `<div class="row between noprint"><div class="row" style="gap:14px"><h2>Afviklingsliste uge ${w}</h2><span class="note wkl">${esc(weekLabel(y,w))}</span><div class="seg" role="group" aria-label="Vælg uge">${(()=>{const [ny2,nw2]=shiftWeek(TODAY[0],TODAY[1],1);return `<button class="${y===TODAY[0]&&w===TODAY[1]?"on":""}" data-a="wk-now">Denne uge (${TODAY[1]})</button><button class="${y===ny2&&w===nw2?"on":""}" data-a="wk-nextnow">Næste uge (${nw2})</button>`;})()}</div><details class="helpd"><summary class="btn sm ghost" title="Hjælp og genveje">? Hjælp</summary><div class="helpp card pad">
@@ -456,6 +458,9 @@ async function doHelaar(){const y=S.year;const c=helaarKand(y);if(!c.length)retu
   const uger=Array.from({length:weeksIn(y)},(_,i)=>i+1);
   for(const b of valgt)await writeDoc(S.db.collection("bookings").doc().id,clean({year:y,breakId:b.breakId,kunde:b.kunde,kanal:b.kanal||"",spot:b.spot||"",sek:+b.sek,pos:b.pos??null,uger,status:"Bekræftet",note:b.note||"",ordrenr:b.ordrenr||""}));
   okBox(`${valgt.length} helårsaftaler er lagt ind i ${y}`,`${[...new Set(valgt.map(b=>b.kunde))].join(", ")} · uge 1–${uger.length}. Ctrl+Z fortryder.`);}
+function aendTekst(y,w){const gk=S.godk[y+"-"+w];if(!gk||!Array.isArray(gk.sig))return [];const cur=weekSig(y,w),old=gk.sig,cs=new Set(cur),os=new Set(old);
+  const f=x=>{const [b,k,sk]=x.split("|");return `${k} (${brk(b).navn}, ${sk} sek)`;};
+  return [...cur.filter(x=>!os.has(x)).map(x=>"Tilføjet: "+f(x)),...old.filter(x=>!cs.has(x)).map(x=>"Fjernet: "+f(x))];}
 function godkCheck(y,w){const bs=S.cfg.breaks.filter(b=>activeIn(y,w,b.id).length);const stop=[],warn=[],ok=[];
   const konf=bs.flatMap(b=>conflictsIn(y,w,b.id).map(c=>`${b.navn}: ${c[0]} og ${c[1]}`));
   if(konf.length)stop.push({t:"Bank og betting står i samme break",l:konf});else ok.push("Bank og betting står ikke sammen");
@@ -471,15 +476,17 @@ function askBox({title,body,okLabel,okDisabled}){return new Promise(res=>{let ro
   <footer><span></span><div class="row" style="gap:8px"><button class="btn" id="ask-no">Annullér</button><button class="btn pri" id="ask-yes" ${okDisabled?"disabled":""}>${esc(okLabel)}</button></div></footer></div></div>`;
   const done=v=>{root.innerHTML="";document.removeEventListener("keydown",kd,true);res(v);};const kd=e=>{if(e.key==="Escape"){e.stopPropagation();done(false);}};document.addEventListener("keydown",kd,true);
   $("#ask-no").onclick=()=>done(false);$("#ask-yes").onclick=()=>{S.askSel=[...root.querySelectorAll(".hl-cb")].filter(x=>x.checked).map(x=>+x.dataset.i);done(true);};setTimeout(()=>{const b=$("#ask-yes:not(:disabled)")||$("#ask-no");if(b)b.focus();},0);});}
+function mailNote(y,w){const ml=(window.__gas&&__gas.st.mails||{})[`${y}-${String(w).padStart(2,"0")}`];const opd=ml&&!ml.test;const aend=aendTekst(y,w);
+  return `<div class="note" style="margin:0">${opd?`Der blev sendt mail ${esc(new Date(ml.at).toLocaleString("da-DK",{dateStyle:"short",timeStyle:"short"}))}. Denne gang sendes den som <b>opdatering</b> til alle brugere med emnet „Opdatering: SPORT LIVE reklameafviklingsliste uge ${w}“.${aend.length?`<div style="margin-top:6px"><b>Ændringerne, der står i mailen:</b><ul style="margin:4px 0 0;padding-left:18px">${aend.slice(0,12).map(a=>`<li>${esc(a)}</li>`).join("")}${aend.length>12?`<li>… og ${aend.length-12} mere</li>`:""}</ul></div>`:""}`:"Mailen går til alle brugere i fanen Brugere."}</div>`;}
 async function askGodk(mail){const y=S.year,w=S.week;const c=godkCheck(y,w);const tst=window.__gas&&__gas.st.mailTest;const ml=(window.__gas&&__gas.st.mails||{})[`${y}-${String(w).padStart(2,"0")}`];
   const sec=(cls,ic,x)=>`<div class="ck ${cls}"><b>${ic} ${esc(x.t)}</b>${x.l?`<div class="small">${esc(x.l.join(" · "))}</div>`:""}</div>`;
   const body=c.stop.map(x=>sec("bad","✕",x)).join("")+c.warn.map(x=>sec("warn","!",x)).join("")+`<div class="ck okk">${c.ok.map(t=>`<div>✓ ${esc(t)}</div>`).join("")}</div>`
-    +(mail?`<p class="note" style="margin:0">${tst?`Testtilstand: mailen sendes kun til ${esc(tst)}.`:"Mailen går til alle i fanen Brugere."}${ml?` Der blev allerede sendt en mail ${esc(new Date(ml.at).toLocaleString("da-DK",{dateStyle:"short",timeStyle:"short"}))}.`:""}</p>`:"")
+    +(mail?mailNote(y,w):"")
     +(c.stop.length?`<p class="note" style="margin:0;color:var(--bad)">Ret ovenstående, før ugen kan godkendes.</p>`:"");
-  return askBox({title:`Godkend uge ${w}`,body,okLabel:c.stop.length?"Kan ikke godkendes":c.warn.length?(mail?"Godkend alligevel og send":"Godkend alligevel"):(mail?"Godkend og send":"Godkend"),okDisabled:!!c.stop.length});}
+  return askBox({title:`Godkend uge ${w}`,body,okLabel:c.stop.length?"Kan ikke godkendes":c.warn.length?(mail?(ml&&!ml.test?"Godkend alligevel og send opdatering":"Godkend alligevel og send"):"Godkend alligevel"):(mail?(ml&&!ml.test?"Godkend og send opdatering":"Godkend og send"):"Godkend"),okDisabled:!!c.stop.length});}
 function mailAsk(w,ml,godk){const tst=window.__gas&&__gas.st.mailTest;return (godk?`Godkend uge ${w} og send mail om, at den er klar?`:`Send mail om, at reklameafviklingen for uge ${w} er klar?`)+(tst?`\n\nTESTTILSTAND: mailen sendes kun til ${tst}.`:`\n\nMailen går til alle i fanen Brugere.`)+(ml?`\n\nDer blev allerede sendt en mail for uge ${w} den ${new Date(ml.at).toLocaleString("da-DK",{dateStyle:"short",timeStyle:"short"})}.`:"");}
-async function doSendKlar(){const y=S.year,w=S.week;const its=S.cfg.breaks.flatMap(b=>activeIn(y,w,b.id));const kunder=new Set(its.map(x=>x.kunde)).size;
-  try{const r=await __gas.sendKlar({year:y,week:w,label:weekLabel(y,w),link:location.origin+location.pathname,spots:its.length,kunder});toast(r.test?`Testmail om uge ${w} er sendt til ${r.test}`:`Mail om uge ${w} er sendt til ${r.n} ${r.n===1?"person":"personer"}`);return true;}catch(err){errBox("Mailen blev ikke sendt",err?.message||"Ukendt fejl.");return false;}}
+async function doSendKlar(aend){const y=S.year,w=S.week;const its=S.cfg.breaks.flatMap(b=>activeIn(y,w,b.id));const kunder=new Set(its.map(x=>x.kunde)).size;
+  try{const r=await __gas.sendKlar({year:y,week:w,label:weekLabel(y,w),link:location.origin+location.pathname,spots:its.length,kunder,aendringer:aend||[]});okBox(r.opdatering?`Opdatering om uge ${w} er sendt`:`Mail om uge ${w} er sendt`,`Sendt til ${r.n} ${r.n===1?"bruger":"brugere"}${r.opdatering&&aend&&aend.length?` · ${aend.length} ændring${aend.length===1?"":"er"} beskrevet i mailen`:""}.`);return true;}catch(err){errBox("Mailen blev ikke sendt",err?.message||"Ukendt fejl.");return false;}}
 async function runQuick(key){const q=S.q;const o=quickOpts().find(x=>x.key===key);if(!o)return;const y=S.year;
   if(o.W&&quickEval(o).bl.length)return;
   S.q=null;drawQuick();
@@ -1201,8 +1208,8 @@ document.addEventListener("click",async e=>{
     case "save-cfg":{const bs=S.cfg.breaks.map(b=>({...b}));document.querySelectorAll("[data-c]").forEach(el=>{const b=bs[+el.dataset.c];const k=el.dataset.k;b[k]=k==="snit"?el.checked:k==="navn"?el.value.trim()||b.navn:Math.max(0,+el.value||0);});
       const dpu=Math.min(7,Math.max(1,+$("#dpu").value||7));const lu=($("#liveurl")?.value||"").trim();if(lu&&!/^https:\/\//.test(lu)){toast("Live-adressen skal starte med https://");break;}try{await S.db.doc("config/main").set({breaks:bs,dagePrUge:dpu,liveUrl:lu,updatedAt:new Date().toISOString()});toast("Breaks gemt");}catch(err){failWrite(err);}break;}
     case "pyear":setPlanYear(+t.dataset.y);S.planYear=S.year;render();break;
-    case "sendklar":{if(!(window.__gas&&__gas.sendKlar))break;const ml=(__gas.st.mails||{})[`${S.year}-${String(S.week).padStart(2,"0")}`];{const tst=__gas.st.mailTest;if(!(await askBox({title:`Send mail om uge ${S.week}`,body:`<p style="margin:0">${tst?`Testtilstand: mailen sendes kun til ${esc(tst)}.`:"Mailen går til alle i fanen Brugere."}${ml?` Der blev allerede sendt en mail ${esc(new Date(ml.at).toLocaleString("da-DK",{dateStyle:"short",timeStyle:"short"}))}.`:""}</p>`,okLabel:"Send mail"})))break;}t.disabled=true;t.textContent="Sender …";await doSendKlar();render();break;}
-    case "godk-mail":{if(!(await askGodk(true)))break;t.disabled=true;t.textContent="Godkender og sender …";if(await doGodk())await doSendKlar();render();break;}
+    case "sendklar":{if(!(window.__gas&&__gas.sendKlar))break;const ml=(__gas.st.mails||{})[`${S.year}-${String(S.week).padStart(2,"0")}`];{if(!(await askBox({title:`Send mail om uge ${S.week}`,body:mailNote(S.year,S.week),okLabel:ml&&!ml.test?"Send opdatering":"Send mail"})))break;}const aend=aendTekst(S.year,S.week);t.disabled=true;t.textContent="Sender …";await doSendKlar(aend);render();break;}
+    case "godk-mail":{if(!(await askGodk(true)))break;const aend=aendTekst(S.year,S.week);t.disabled=true;t.textContent="Godkender og sender …";if(await doGodk())await doSendKlar(aend);render();break;}
     case "q-copy":if(S.q){S.q.copy=t.dataset.v==="1";S.moveCopy=S.q.copy;drawQuick();}break;
     case "theme":{const light=document.documentElement.dataset.theme!=="light";if(light)document.documentElement.dataset.theme="light";else delete document.documentElement.dataset.theme;try{localStorage.setItem("sl-theme",light?"light":"dark");}catch(e){}const b=$("#thbtn");if(b)b.textContent=light?"☾":"☀︎";render();break;}
     case "add-brk":{if(S.isOwner===false){toast("Kun ejeren kan oprette breaks");break;}const tp=t.dataset.t;const same=S.cfg.breaks.filter(b=>b.type===tp);const src=same[0]||{perDag:4,bumper:0,buffer:0,maks:0};
@@ -1233,6 +1240,7 @@ document.addEventListener("click",async e=>{
       const ids=same.length>1&&confirm(`Der er ${same.length} bookinger med ${b.kunde} · ${b.sek} sek uden spotnavn. Skal de alle hedde "${nm}"?\n\nOK = alle, Annuller = kun denne`)?same.map(x=>x.id):[b.id];
       await txRun(async()=>{for(const id of ids)await dbUpdate(id,{spot:nm});},"Spotnavn");toast(`${ids.length} booking${ids.length===1?"":"er"} har fået spotnavnet "${nm}"`);break;}
     case "helaar":await doHelaar();render();break;
+    case "home":e.preventDefault();S.ugeAuto=false;[S.year,S.week]=TODAY;S.planYear=null;S._uy=null;if(location.hash==="#ugeplan")route();else location.hash="ugeplan";break;
     case "ok-close":{const el=$("#okbox");if(el)el.hidden=true;break;}
     case "rn-k":S.rn={mode:"kunde",k:t.dataset.k};drawRn();break;
     case "rn-close":S.rn=null;drawRn();break;
@@ -1270,7 +1278,10 @@ document.addEventListener("keydown",e=>{if(S.q){if(e.key==="Escape"){S.q=null;dr
   if(e.key==="Escape"&&S.act){S.act=null;drawAct();return;}if(e.key==="Escape"&&S.modal){S.modal=null;drawModal();}});
 let rT;window.addEventListener("resize",()=>{clearTimeout(rT);rT=setTimeout(()=>{if(S.view==="rapporter")afterReport();if(S.view==="dashboard")drawYear();},150);});
 function setPlanYear(y){S.year=y;S.week=y===TODAY[0]?TODAY[1]:1;}
-function route(){let h0=location.hash.replace("#","")||"ugeplan";if(h0==="ugeplan"&&!S.ugeAuto){S.ugeAuto=true;const dow=(new Date().getDay()+6)%7;if(dow>=3&&S.year===TODAY[0]&&S.week===TODAY[1]){[S.year,S.week]=shiftWeek(TODAY[0],TODAY[1],1);setTimeout(()=>toast(`Ugeplanen viser næste uge (uge ${S.week}), fordi det er den, der skal gøres klar`),300);}}
+function route(){
+  // Direkte link fra mailen: #ugeplan/2026-51 åbner Ugeplan på den uge
+  {const m=location.hash.match(/^#ugeplan\/(\d{4})-(\d{1,2})$/);if(m){const y=+m[1],w=+m[2];if(w>=1&&w<=weeksIn(y)){S.year=y;S.week=w;S.ugeAuto=true;}try{history.replaceState(null,"","#ugeplan");}catch(e){location.hash="ugeplan";return;}}}
+  let h0=location.hash.replace("#","")||"ugeplan";if(h0==="ugeplan"&&!S.ugeAuto){S.ugeAuto=true;const dow=(new Date().getDay()+6)%7;if(dow>=3&&S.year===TODAY[0]&&S.week===TODAY[1]){[S.year,S.week]=shiftWeek(TODAY[0],TODAY[1],1);setTimeout(()=>toast(`Ugeplanen viser næste uge (uge ${S.week}), fordi det er den, der skal gøres klar`),300);}}
   let h=location.hash.replace("#","");if(h==="bookinger")h="planlaegning";if(h==="overblik")h="dashboard";if(h==="udl")h="dashboard";
   const nv=["planlaegning","dashboard","ugeplan","rapporter","indstillinger"].includes(h)?h:"ugeplan",pv=S.view;
   if(nv==="planlaegning"&&(pv!=="planlaegning"||!S._uy)){S._uy=[S.year,S.week];setPlanYear(S.planYear||PLAN_START);}

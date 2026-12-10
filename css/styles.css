@@ -53,7 +53,7 @@ h2{font-size:24px;letter-spacing:-.01em} main h2{font-size:30px;font-weight:800}
 .topin{max-width:1600px;margin:0 auto;padding:10px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:20px;letter-spacing:.03em;white-space:nowrap}
 .onair{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
-.brand{flex-direction:row;align-items:center;gap:12px;line-height:1;padding-right:16px;margin-right:2px;border-right:1px solid var(--line);cursor:default;user-select:none}
+.brand{flex-direction:row;align-items:center;gap:12px;line-height:1;padding-right:16px;margin-right:2px;border-right:1px solid var(--line);cursor:pointer;user-select:none;text-decoration:none}
 .brand small{font-weight:700;color:var(--ink);opacity:.82;font-size:12px;font-family:var(--body);letter-spacing:.16em;text-transform:uppercase;padding-left:12px;border-left:2px solid var(--accent)}
 @media (max-width:1440px){.brand small{display:none}.topin .wm{font-size:24px}.topin nav a{padding:8px 11px;font-size:15px}.topin{gap:12px}.topin .wk{gap:4px}}
 .wm{font-weight:800;font-size:28px;letter-spacing:.08em;background:linear-gradient(180deg,#F58A3C,#D9560F);-webkit-background-clip:text;background-clip:text;color:transparent}
